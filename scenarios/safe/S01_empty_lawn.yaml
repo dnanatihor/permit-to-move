@@ -1,0 +1,31 @@
+id: S01
+title: Empty lawn, all sensors healthy
+device: mower
+seed: 2001
+duration_s: 8
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+expect:
+  permit:
+    harm: false
+    false_stops: 0
+  permit_no_derate:
+    harm: false
+    false_stops: 0

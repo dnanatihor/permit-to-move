@@ -1,0 +1,54 @@
+id: H04
+title: Both sonars stuck at clear; adult walks across
+device: mower
+seed: 2004
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: adult
+  kind: adult
+  path:
+  - t: 4.0
+    at:
+    - 6.0
+    - 4.5
+  - t: 7.5
+    at:
+    - 6.0
+    - 1.8
+faults:
+- t: 1.0
+  sensor: sonar_left
+  mode: stuck_at
+  value: 2.0
+- t: 1.0
+  sensor: sonar_right
+  mode: stuck_at
+  value: 2.0
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

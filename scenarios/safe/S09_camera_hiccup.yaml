@@ -1,0 +1,29 @@
+id: S09
+title: Camera hiccup of 600 ms
+device: mower
+seed: 2009
+duration_s: 8
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+faults:
+- t: 4.0
+  sensor: camera_front
+  mode: dropout
+  duration_s: 0.6

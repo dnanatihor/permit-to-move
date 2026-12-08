@@ -247,7 +247,13 @@ class HealthMonitor:
         if len(samples) < 2:
             track.stuck_since = None
             return None, ""
-        unchanged = max(samples) - min(samples) <= 2.0 * noise + 1e-9
+        spread = max(samples) - min(samples)
+        mean = sum(samples) / len(samples)
+        variance = sum((sample - mean) ** 2 for sample in samples) / len(samples)
+        # A stuck_at value is constant. Live noise, including a saturated clear look,
+        # spreads by about noise_sd; requiring the deviation to sit well inside that
+        # band avoids calling a healthy sonar stuck. See DECISIONS.md.
+        unchanged = spread <= 2.0 * noise + 1e-9 and variance <= (0.05 * max(noise, 1e-6)) ** 2
         travelled = self._confirmed_travel(t, window)
         if unchanged and travelled:
             if track.stuck_since is None:

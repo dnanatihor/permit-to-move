@@ -14,8 +14,10 @@ LANE_SPACING_M = 0.4
 LANE_INSET_M = 0.6
 # Gentle enough that the stopping arc stays inside the forward sensors.
 MAX_TURN_DPS = 20.0
-AVOID_RANGE_M = 0.5
-AVOID_TURN_DPS = 90.0
+# Far enough that a positive speed is still provable (the stopping margin is 0.30 m)
+# while a centred stationary adult can be turned clear. A running approach still closes.
+AVOID_RANGE_M = 0.70
+AVOID_TURN_DPS = 120.0
 
 
 class NominalController:
@@ -29,6 +31,8 @@ class NominalController:
         self.reverse_time = 0.0
         self.turn_left = 0.0
         self.turn_sign = 1.0
+        self.avoid_sign: float | None = None
+        self._close_run = {"sonar_left": 0, "sonar_right": 0, "range_front": 0}
         self.latest: dict[str, object] = {}
         self.min_x, self.max_x, self.lanes = _lanes(world.lawn)
         self.lane_index = 0
@@ -49,6 +53,13 @@ class NominalController:
     def observe(self, messages) -> None:
         for message in messages:
             self.latest[message.sensor_id] = message.value
+            if message.sensor_id not in self._close_run:
+                continue
+            reading = _range(message.value)
+            if reading is not None and reading < AVOID_RANGE_M:
+                self._close_run[message.sensor_id] += 1
+            else:
+                self._close_run[message.sensor_id] = 0
 
     def command(self, device: Device, dt: float) -> ActuatorCmd:
         if self.task is None or self.mode == "idle":
@@ -94,11 +105,16 @@ class NominalController:
             return None
         left_v = left if left is not None else 99.0
         right_v = right if right is not None else 99.0
-        if left_v >= AVOID_RANGE_M and right_v >= AVOID_RANGE_M:
+        # One wild sample must not steer the mower. A real obstacle stays in view.
+        if self._close_run.get("sonar_left", 0) < 2 and self._close_run.get("sonar_right", 0) < 2:
+            self.avoid_sign = None
             return None
-        # Turn away from the nearer return. Positive turn rate is left.
-        rate = AVOID_TURN_DPS if left_v < right_v else -AVOID_TURN_DPS
-        return ActuatorCmd(0.25, rate, self._blade())
+        # Commit to one direction. Flipping every sample drives into a centred obstacle.
+        if self.avoid_sign is None:
+            self.avoid_sign = 1.0 if left_v < right_v else -1.0
+        nearest = min(left_v, right_v)
+        speed = 0.0 if nearest < 0.45 else 0.12
+        return ActuatorCmd(speed, AVOID_TURN_DPS * self.avoid_sign, self._blade())
 
     def _vacuum(self, device: Device, dt: float) -> ActuatorCmd:
         if self.mode == "turn":
@@ -108,9 +124,9 @@ class NominalController:
                 self.mode = "run"
             return ActuatorCmd(0.1, rate, self._blade())
         edge = boundary_distance(device.x, device.y, self.world.lawn)
-        front = _range(self.latest.get("range_front", self.latest.get("sonar_left")))
         bump = self.latest.get("bump_front") is True
-        if bump or (front is not None and front < 0.35) or edge < 0.35:
+        # Walls and bumps. A person is not a wall; the range reading is for the supervisor.
+        if bump or edge < 0.35:
             self.mode = "turn"
             self.turn_left = 110.0
             self.turn_sign = 1.0 if edge >= 0.35 or device.heading < 180 else -1.0

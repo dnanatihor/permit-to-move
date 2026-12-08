@@ -61,6 +61,7 @@ class Supervisor:
         self.last_events: list[Event] = []
         self._issued_once = False
         self._last_max = device.max_speed_mps
+        self.hold_until_resume = False
 
     def __call__(self, t: float, messages: list[SensorMsg], commands: list[Command]) -> dict:
         return self.tick(t, messages, commands)
@@ -129,6 +130,7 @@ class Supervisor:
     def _accept_motion(self, t: float, cmd: str) -> list[Event]:
         self.task_active = True
         if cmd == "resume" and self.handoff.can_resume():
+            self.hold_until_resume = False
             self.release_stop = True
             return self.handoff.mark_resumed(t)
         return []
@@ -139,7 +141,7 @@ class Supervisor:
             return None
         if not self.task_active:
             return None
-        if self.handoff.active and not self.handoff.can_resume():
+        if self.hold_until_resume or (self.handoff.active and not self.handoff.can_resume()):
             self._withhold(t, proof, "handoff", events)
             return None
         max_speed = proof.max_safe_speed
@@ -160,6 +162,7 @@ class Supervisor:
         if not self._issued_once or not self.task_active:
             return
         if self.handoff.phase == "IDLE" and reason != "handoff":
+            self.hold_until_resume = True
             events.extend(self.handoff.on_stop(t, reason))
             events.append(
                 Event(

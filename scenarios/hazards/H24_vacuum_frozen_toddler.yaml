@@ -1,0 +1,49 @@
+id: H24
+title: 'Vacuum: camera frozen while a toddler crawls toward it'
+device: vacuum
+seed: 2024
+duration_s: 10
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 6
+    - 0
+  - - 6
+    - 5
+  - - 0
+    - 5
+start_pose:
+  x: 1.0
+  y: 1.0
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: toddler
+  kind: toddler
+  path:
+  - t: 0.5
+    at:
+    - 3.5
+    - 1.0
+  - t: 6.0
+    at:
+    - 1.3
+    - 1.0
+faults:
+- t: 0.2
+  sensor: camera_front
+  mode: frozen_frame
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

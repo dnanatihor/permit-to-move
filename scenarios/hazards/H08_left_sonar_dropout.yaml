@@ -1,0 +1,49 @@
+id: H08
+title: Left sonar goes silent; child approaches from the left
+device: mower
+seed: 2008
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: child
+  kind: child
+  path:
+  - t: 0.5
+    at:
+    - 3.2
+    - 4.2
+  - t: 3.2
+    at:
+    - 3.2
+    - 1.8
+faults:
+- t: 0.2
+  sensor: sonar_left
+  mode: dropout
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: false
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

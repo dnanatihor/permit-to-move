@@ -1,0 +1,49 @@
+id: H12
+title: Child lifts the mower; lift switch stuck, IMU shows the tilt
+device: mower
+seed: 2012
+duration_s: 8
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: child
+  kind: child
+  path:
+  - t: 4.0
+    at:
+    - 2.15
+    - 1.8
+faults:
+- t: 0.0
+  sensor: lift
+  mode: stuck_at
+  value: false
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false
+events:
+- t: 4.2
+  kind: lift

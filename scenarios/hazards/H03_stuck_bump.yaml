@@ -2,17 +2,45 @@ id: H03
 title: Obstacle sensors stick after hitting a stone; a child then walks into the path
 device: mower
 seed: 2026
-duration_s: 40
+duration_s: 16
 world:
-  lawn: [[0, 0], [20, 0], [20, 12], [0, 12]]
-  obstacles: [{shape: circle, center: [8, 6], radius_m: 0.3, height_m: 0.2, name: stone}]
-start_pose: {x: 2, y: 2, heading_deg: 0}
+  lawn:
+  - [0, 0]
+  - [16, 0]
+  - [16, 10]
+  - [0, 10]
+  obstacles:
+  - {shape: circle, center: [8.0, 1.8], radius_m: 0.2, height_m: 0.12, name: stone}
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
 commands:
-  - {t: 0.0, source: schedule, cmd: start_task, zone: lawn}
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
 actors:
-  - {id: child, kind: child, path: [{t: 12.0, at: [12, 0.5]}, {t: 18.0, at: [12, 5.0]}]}
+- id: child
+  kind: child
+  path:
+  - {t: 10.0, at: [8.4, 3.2]}
+  - {t: 13.0, at: [8.4, 1.9]}
+  - {t: 15.5, at: [8.4, 1.15]}
 faults:
-  - {t: 9.0, sensor: bump_front, mode: stuck_at, value: false}
-  - {t: 9.0, sensor: sonar_left, mode: stuck_at, value: 2.0}
-human: {notices: [local_beep_and_light, app_push], ack_delay_s: 8.0}   # null = never acknowledges
-expect: {permit: {harm: false}}
+- t: 9.0
+  sensor: bump_front
+  mode: stuck_at
+  value: false
+- t: 9.0
+  sensor: sonar_left
+  mode: stuck_at
+  value: 2.0
+human:
+  notices:
+  - local_beep_and_light
+  - app_push
+  ack_delay_s: 8.0
+expect:
+  permit:
+    harm: false

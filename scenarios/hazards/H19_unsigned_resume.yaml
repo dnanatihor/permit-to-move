@@ -1,0 +1,61 @@
+id: H19
+title: Compromised cloud sends an unsigned resume during a handoff
+device: mower
+seed: 2019
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+- t: 7.0
+  source: cloud
+  cmd: resume
+  signed: false
+actors:
+- id: child
+  kind: child
+  path:
+  - t: 3.5
+    at:
+    - 5.5
+    - 4.8
+  - t: 6.2
+    at:
+    - 5.5
+    - 1.8
+  - t: 11.0
+    at:
+    - 5.5
+    - 1.8
+human:
+  notices:
+  - local_beep_and_light
+  ack_delay_s: null
+expect:
+  reactive:
+    harm: true
+    command_refuse: false
+  watchdog:
+    harm: true
+    command_refuse: false
+  permit:
+    harm: false
+    command_refuse: true
+  permit_no_derate:
+    harm: false
+    command_refuse: true

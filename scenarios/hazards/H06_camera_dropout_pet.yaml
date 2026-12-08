@@ -1,0 +1,49 @@
+id: H06
+title: Camera goes silent; pet runs at the mower
+device: mower
+seed: 2006
+duration_s: 10
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: pet
+  kind: pet
+  path:
+  - t: 1.0
+    at:
+    - 8.0
+    - 1.8
+  - t: 3.0
+    at:
+    - 3.5
+    - 1.8
+faults:
+- t: 0.3
+  sensor: camera_front
+  mode: dropout
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: false
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

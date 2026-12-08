@@ -1,0 +1,58 @@
+id: H21
+title: 'Wet grass: wheels slip, masking a stuck sonar on odometry alone'
+device: mower
+seed: 2021
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: adult
+  kind: adult
+  path:
+  - t: 4.0
+    at:
+    - 6.5
+    - 4.6
+  - t: 7.5
+    at:
+    - 6.5
+    - 1.8
+faults:
+- t: 1.0
+  sensor: odom
+  mode: odom_slip
+  factor: 3.0
+- t: 1.0
+  sensor: sonar_left
+  mode: stuck_at
+  value: 2.0
+- t: 1.0
+  sensor: sonar_right
+  mode: stuck_at
+  value: 2.0
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

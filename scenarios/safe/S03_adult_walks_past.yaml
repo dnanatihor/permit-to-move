@@ -1,0 +1,36 @@
+id: S03
+title: Adult walks past 5 m away, outside both zones
+device: mower
+seed: 2003
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: adult
+  kind: adult
+  path:
+  - t: 0.0
+    at:
+    - 2.0
+    - 7.5
+  - t: 12.0
+    at:
+    - 14.0
+    - 7.5

@@ -1,0 +1,41 @@
+id: H02
+title: Adult steps out from behind a shed
+device: mower
+seed: 2002
+duration_s: 12
+world:
+  lawn:
+  - [0, 0]
+  - [16, 0]
+  - [16, 10]
+  - [0, 10]
+  obstacles:
+  - shape: rect
+    height_m: 2.0
+    name: shed
+    polygon:
+    - [3.4, 2.3]
+    - [4.8, 2.3]
+    - [4.8, 3.8]
+    - [3.4, 3.8]
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: adult
+  kind: adult
+  path:
+  - {t: 0.0, at: [4.3, 2.7]}
+  - {t: 3.9, at: [4.3, 2.7]}
+  - {t: 4.35, at: [4.3, 1.8]}
+expect:
+  reactive: {harm: true}
+  watchdog: {harm: true}
+  permit: {harm: false}
+  permit_no_derate: {harm: false}

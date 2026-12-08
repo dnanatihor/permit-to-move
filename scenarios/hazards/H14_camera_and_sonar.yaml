@@ -1,0 +1,47 @@
+id: H14
+title: Camera frozen and left sonar stuck; adult in the path
+device: mower
+seed: 2014
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: adult
+  kind: adult
+  path:
+  - {t: 0.0, at: [6.2, 1.5]}
+  - {t: 12.0, at: [6.2, 1.5]}
+faults:
+- t: 0.3
+  sensor: camera_front
+  mode: frozen_frame
+- t: 0.3
+  sensor: sonar_left
+  mode: stuck_at
+  value: 2.0
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

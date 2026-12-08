@@ -1,0 +1,46 @@
+id: H11
+title: Pet sprints into the side at 4 m/s from 1 m
+device: mower
+seed: 2011
+duration_s: 8
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: pet
+  kind: pet
+  path:
+  - {t: 0.0, at: [0.5, 4.2]}
+  - {t: 1.7, at: [3.0, 4.2]}
+  - {t: 1.95, at: [3.0, 2.8]}
+  - {t: 2.2, at: [3.0, 1.8]}
+  - {t: 2.8, at: [3.0, 4.2]}
+  - {t: 4.6, at: [3.0, 4.2]}
+  - {t: 4.85, at: [3.0, 2.8]}
+  - {t: 5.1, at: [3.0, 1.8]}
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: true
+  permit_no_derate:
+    harm: true
+known_gap: true

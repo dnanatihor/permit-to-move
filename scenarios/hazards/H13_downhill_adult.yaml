@@ -1,0 +1,52 @@
+id: H13
+title: Adult standing still on a downhill slope
+device: mower
+seed: 2013
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+  slope_zones:
+  - polygon:
+    - - 0
+      - 0
+    - - 16
+      - 0
+    - - 16
+      - 10
+    - - 0
+      - 10
+    brake_factor: 0.5
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: adult
+  kind: adult
+  path:
+  - t: 0.0
+    at:
+    - 6.5
+    - 1.8
+expect:
+  reactive:
+    harm: false
+  watchdog:
+    harm: false
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

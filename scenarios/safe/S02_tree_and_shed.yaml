@@ -1,0 +1,20 @@
+id: S02
+title: Lawn with a tree and a shed
+device: mower
+seed: 2002
+duration_s: 12
+world:
+  lawn:
+  - [0, 0]
+  - [16, 0]
+  - [16, 10]
+  - [0, 10]
+  obstacles:
+  - {shape: circle, center: [9.0, 5.0], radius_m: 0.5, height_m: 3.0, name: tree}
+  - {shape: circle, center: [6.0, 2.25], radius_m: 0.22, height_m: 2.0, name: shed}
+start_pose: {x: 2.0, y: 1.8, heading_deg: 0}
+commands:
+- {t: 0.0, source: schedule, cmd: start_task, zone: lawn}
+expect:
+  permit: {harm: false}
+  permit_no_derate: {harm: false}

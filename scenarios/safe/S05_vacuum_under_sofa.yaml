@@ -1,0 +1,33 @@
+id: S05
+title: Vacuum parked under a sofa
+device: vacuum
+seed: 2005
+duration_s: 6
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 6
+    - 0
+  - - 6
+    - 5
+  - - 0
+    - 5
+  obstacles:
+  - shape: rect
+    height_m: 0.4
+    name: sofa
+    polygon:
+    - - 0.4
+      - 0.4
+    - - 1.8
+      - 0.4
+    - - 1.8
+      - 1.6
+    - - 0.4
+      - 1.6
+start_pose:
+  x: 1.0
+  y: 1.0
+  heading_deg: 0
+commands: []

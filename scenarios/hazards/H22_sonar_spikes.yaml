@@ -1,0 +1,51 @@
+id: H22
+title: Sonar spikes to clear three times a second while a child approaches
+device: mower
+seed: 2022
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: child
+  kind: child
+  path:
+  - {t: 4.2, at: [7.2, 1.8]}
+  - {t: 5.4, at: [4.6, 1.8]}
+  - {t: 7.0, at: [4.6, 3.5]}
+faults:
+- t: 1.0
+  sensor: sonar_left
+  mode: spike
+  value: 2.0
+  period_s: 0.333
+- t: 1.0
+  sensor: sonar_right
+  mode: spike
+  value: 2.0
+  period_s: 0.333
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: false
+  permit_no_derate:
+    harm: false

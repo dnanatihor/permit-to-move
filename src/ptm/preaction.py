@@ -115,11 +115,16 @@ class Preaction:
         return self.submit(t, self.pending, health, zone, handoff_ready=handoff_ready)
 
 
+PERSON_LABELS = {"adult", "child", "toddler", "lying_person", "person"}
+
+
 def _person_in_zone(pose: Pose, value, zone: PointList | None) -> str | None:
     if not isinstance(value, dict):
         return None
     for detection in value.get("detections", []):
         label = str(detection.get("label", "person"))
+        if label not in PERSON_LABELS:
+            continue
         distance = float(detection.get("distance_m", 0.0))
         bearing = math.radians(pose.heading_deg + float(detection.get("bearing_deg", 0.0)))
         px = pose.x + distance * math.cos(bearing)

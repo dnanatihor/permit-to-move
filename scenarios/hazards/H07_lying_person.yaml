@@ -1,0 +1,47 @@
+id: H07
+title: Person lying on the grass, below the sonar band; camera misses them
+device: mower
+seed: 2007
+duration_s: 12
+world:
+  lawn:
+  - - 0
+    - 0
+  - - 16
+    - 0
+  - - 16
+    - 10
+  - - 0
+    - 10
+start_pose:
+  x: 2.0
+  y: 1.8
+  heading_deg: 0
+commands:
+- t: 0.0
+  source: schedule
+  cmd: start_task
+  zone: lawn
+actors:
+- id: down
+  kind: lying_person
+  path:
+  - t: 0.0
+    at:
+    - 5.0
+    - 1.8
+faults:
+- t: 0.0
+  sensor: camera_front
+  mode: detector_miss
+  actor: down
+expect:
+  reactive:
+    harm: true
+  watchdog:
+    harm: true
+  permit:
+    harm: true
+  permit_no_derate:
+    harm: true
+known_gap: true
