@@ -30,7 +30,7 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 ## Health and envelope
 
 - Freshness uses supervisor time minus `t_sent`. Liveness uses time since `t_recv`, and the limit is three expected periods. Odometry and IMU have no `max_age_s`, so they skip freshness.
-- A timestamp ahead of the supervisor is SUSPECT. A timestamp more than 50 ms behind is SUSPECT, and one older than `max_age_s` is FAILED.
+- A timestamp ahead of the supervisor is SUSPECT. Skew is the offset at arrival (`t_recv - t_sent` above 50 ms), not the age of a sample that is waiting for the next one. Age above `max_age_s` is FAILED.
 - An IMU acceleration of at least 10 m/s² is a collision spike. Braking is about 1 m/s².
 - A range reading at or above 85% of `range_m` counts as clear for the disagreement check.
 - A range sample is a spike when it jumps faster than the device top speed plus 2 m/s, then the next sample returns. The spike sample is not adopted. Three spikes in one second make the sensor SUSPECT.
@@ -43,3 +43,4 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 - A start that is only waiting on the zone watch stays pending. It is not a `command_refused`. A hard refusal is plain text, alerts on `local_beep_and_light`, and does not open the handoff ladder.
 - `permit_no_derate` withholds the permit whenever the fastest provable speed is below the device maximum.
 - The supervisor integrates its pose from odometry, and from the IMU when odometry is not HEALTHY. IMU tilt of 20 degrees or more is a lift cut even if the lift switch says otherwise.
+- The nominal controller localizes from the simulated device pose. Path tracking turns at most 20 deg/s so the stopping arc stays in the forward sensors. A bump reverse is abandoned after 1 s if the gate never allows it. The watchdog holds a silence stop for 1.6 s after the sensor returns, so a 600 ms gap outlasts the 1 s false-stop threshold.

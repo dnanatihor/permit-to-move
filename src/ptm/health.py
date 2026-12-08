@@ -214,13 +214,12 @@ class HealthMonitor:
         sent = getattr(track, "history_sent", [])
         if not sent:
             return None, ""
-        _recv, t_sent, _value = sent[-1]
+        t_recv, t_sent, _value = sent[-1]
         age = t - t_sent
-        if age < -1e-6:
-            return SUSPECT, "clock_skew"
+        # Age is freshness. Skew is the offset at arrival, not how long the sample has been sitting.
         if track.sensor.max_age_s is not None and age > track.sensor.max_age_s:
             return FAILED, "freshness"
-        if age > CLOCK_SKEW_S:
+        if t_sent > t + 1e-6 or (t_recv - t_sent) > CLOCK_SKEW_S:
             return SUSPECT, "clock_skew"
         return None, ""
 

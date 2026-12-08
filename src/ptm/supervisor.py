@@ -220,5 +220,6 @@ class Supervisor:
             "health": self.health.states(),
             "handoff": self.handoff.phase,
             "immediate_cut": self.immediate_cut,
+            "task_active": self.task_active,
         }
 

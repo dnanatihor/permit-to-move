@@ -127,6 +127,21 @@ def segments_intersect(
     return False, 0.0
 
 
+def boundary_distance(x: float, y: float, polygon: list[Point]) -> float:
+    """Distance to the polygon boundary. Zero when the point is outside."""
+    if not point_in_polygon(x, y, polygon):
+        return 0.0
+    best = math.inf
+    count = len(polygon)
+    for index in range(count):
+        x0, y0 = polygon[index]
+        x1, y1 = polygon[(index + 1) % count]
+        dist, _t = point_segment_distance(x, y, x0, y0, x1, y1)
+        if dist < best:
+            best = dist
+    return best
+
+
 def distance_to_polygon(x: float, y: float, polygon: list[Point]) -> float:
     if point_in_polygon(x, y, polygon):
         return 0.0
