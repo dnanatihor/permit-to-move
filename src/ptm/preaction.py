@@ -54,10 +54,6 @@ class Preaction:
         failed = [sensor_id for sensor_id in self.sensor_ids if health.state(sensor_id) == "FAILED"]
         if failed:
             return CheckResult(False, False, f"Not {verb}: self-test failed.")
-        unhealthy = [sensor_id for sensor_id in self.sensor_ids if health.state(sensor_id) != HEALTHY]
-        if unhealthy:
-            name = unhealthy[0].replace("_", " ")
-            return CheckResult(False, False, f"Not {verb}: the {name} sensor is not healthy.")
         if self.last_person is not None:
             seen_t, label = self.last_person
             age = t - seen_t
@@ -68,6 +64,10 @@ class Preaction:
                     False,
                     f"Not {verb}: a {label} was seen on the lawn {seconds} s ago.",
                 )
+        unhealthy = [sensor_id for sensor_id in self.sensor_ids if health.state(sensor_id) != HEALTHY]
+        if unhealthy:
+            name = unhealthy[0].replace("_", " ")
+            return CheckResult(False, False, f"Not {verb}: the {name} sensor is not healthy.")
         if zone is not None and _zone_hits_no_go(zone, self.no_go_zones):
             return CheckResult(False, False, f"Not {verb}: the target is inside a no-go zone.")
         watched = 0.0 if self.zone_clear_since is None else t - self.zone_clear_since
