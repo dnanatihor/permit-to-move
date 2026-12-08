@@ -1,0 +1,1 @@
+"""Short-lived motion permits."""

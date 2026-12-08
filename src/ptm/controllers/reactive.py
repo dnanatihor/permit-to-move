@@ -1,0 +1,1 @@
+"""Detection-triggered blade stop."""

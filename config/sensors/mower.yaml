@@ -1,0 +1,9 @@
+version: 1
+sensors:
+  - {id: bump_front,  kind: bump,  rate_hz: 50, sector_deg: [-60, 60], max_age_s: 0.10, release_within_s: 0.5}
+  - {id: sonar_left,  kind: range, rate_hz: 20, sector_deg: [-40, 0],  range_m: 2.0, min_height_m: 0.25, max_age_s: 0.15, noise_sd_m: 0.02}
+  - {id: sonar_right, kind: range, rate_hz: 20, sector_deg: [0, 40],   range_m: 2.0, min_height_m: 0.25, max_age_s: 0.15, noise_sd_m: 0.02}
+  - {id: camera_front, kind: person_detector, rate_hz: 10, sector_deg: [-45, 45], range_m: 6.0, max_age_s: 0.25, min_confidence: 0.5}
+  - {id: lift,  kind: lift,     rate_hz: 50, max_age_s: 0.10}
+  - {id: odom,  kind: odometry, rate_hz: 50}
+  - {id: imu,   kind: imu,      rate_hz: 50}

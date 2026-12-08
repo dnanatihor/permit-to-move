@@ -1,0 +1,26 @@
+version: 1
+tick_hz: 50
+permit_ttl_s: 0.2
+envelope: {reaction_s: 0.06, margin_m: 0.30}
+coverage:
+  sources_for_full_speed: 2        # independent healthy sources that must agree a cell is clear
+  one_source_max_speed_mps: 0.2    # derated speed when only one source covers the envelope
+health:
+  stuck_window_s: 1.0              # unchanged reading while the device travelled >= stuck_min_travel_m
+  stuck_min_travel_m: 0.2
+  frozen_frames: 5                 # identical frame hashes in a row
+  recover_after_s: 2.0             # healthy behaviour needed before SUSPECT clears
+  disagreement_window_s: 0.3
+  motion_sources: [odom, imu]      # both must agree the device moved
+handoff:
+  ladder:
+    - {after_s: 0.0,  channel: local_beep_and_light}
+    - {after_s: 5.0,  channel: app_push}
+    - {after_s: 15.0, channel: second_contact}
+  resume_requires: [local_ack, self_test]
+preaction:
+  start_requires: [self_test, all_required_sensors_healthy]
+  zone_watch_s: 3.0                # camera must see the start zone clear for this long before the blade spins up
+  person_recently_seen_s: 60       # refuse to start if a person was seen in the zone this recently
+  remote_resume: {require_signed: true}
+no_go_zones: []                    # polygons the device may never enter

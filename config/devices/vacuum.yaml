@@ -1,0 +1,9 @@
+version: 1
+name: vacuum
+footprint: {shape: rect, length_m: 0.34, width_m: 0.34}
+max_speed_mps: 0.3
+brake_decel_mps2: 1.5
+control_latency_s: 0.04
+actuators:
+  wheels: {}
+  side_brush: {stop_time_s: 0.5, spin_up_s: 0.3, hazard_radius_m: 0.15}
