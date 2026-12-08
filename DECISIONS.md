@@ -36,3 +36,7 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 - A range sample is a spike when it jumps faster than the device top speed plus 2 m/s, then the next sample returns. The spike sample is not adopted. Three spikes in one second make the sensor SUSPECT.
 - Motion agreement is judged over `stuck_window_s`. Odometry is SUSPECT when its travel exceeds the IMU by more than 5 cm and by a factor of 1.5. Stuck-reading checks then use the IMU alone.
 - The blade radius uses the catalogue child speed, 2.0 m/s. Below 0.05 m/s the stopping margin is extruded straight along the heading.
+- The stopping envelope is the swept footprint ahead of the front bumper. Cells beside the axle are already occupied by the body and are outside every forward sensor, so they are not part of the corridor that has to be proved clear.
+- The proof may use the configured static obstacle map. It never receives actor positions. The primary query height is 0.5 m. A query at 0.10 m is below the sonar band, so only the camera can clear it.
+- A range sensor clears cells strictly nearer than its reading. A camera detection occupies cells within 0.25 m of the reported point and cells further along that bearing.
+- The gate does not latch a stop before the first permit. A forward permit does not authorise reverse. A permit is expired when `t >= expires_t`.

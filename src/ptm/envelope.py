@@ -37,6 +37,38 @@ def blade_radius(
     return hazard_radius_m + person_speed_mps * stop_time_s
 
 
+def envelope_points(
+    x: float,
+    y: float,
+    heading_deg: float,
+    speed_mps: float,
+    turn_rate_dps: float,
+    distance_m: float,
+    length_m: float,
+    width_m: float,
+    grid_m: float = 0.1,
+) -> dict[tuple[int, int], tuple[float, float]]:
+    """Grid cells of the footprint swept forward of the front bumper.
+
+    Each cell keeps a sample point that lies inside the swept body, so a later
+    sector test is not thrown off by a cell centre that fell outside the shape.
+    Below 0.05 m/s the margin is applied straight ahead.
+    """
+    points: dict[tuple[int, int], tuple[float, float]] = {}
+    samples = max(2, int(math.ceil(max(distance_m, grid_m) / (grid_m * 0.5))) + 1)
+    use_turn = abs(turn_rate_dps) >= 1.0 and speed_mps > 0.05
+    bumper = length_m / 2.0 - 0.02
+    for index in range(samples):
+        dist = distance_m * index / (samples - 1)
+        pose_x, pose_y, pose_h = _pose_along(x, y, heading_deg, speed_mps, turn_rate_dps, dist, use_turn)
+        for wx, wy in _body_samples(pose_x, pose_y, pose_h, length_m, width_m, grid_m):
+            if _body_x(wx, wy, x, y, heading_deg) < bumper:
+                continue
+            cell = cell_index(wx, wy, grid_m)
+            points.setdefault(cell, (wx, wy))
+    return points
+
+
 def envelope_cells(
     x: float,
     y: float,
@@ -48,18 +80,12 @@ def envelope_cells(
     width_m: float,
     grid_m: float = 0.1,
 ) -> set[tuple[int, int]]:
-    """Footprint swept along heading and turn rate for ``distance_m``.
-
-    Below 0.05 m/s the margin is applied straight ahead. A stopped device is not turning through an arc.
-    """
-    cells: set[tuple[int, int]] = set()
-    samples = max(2, int(math.ceil(max(distance_m, grid_m) / (grid_m * 0.5))) + 1)
-    use_turn = abs(turn_rate_dps) >= 1.0 and speed_mps > 0.05
-    for index in range(samples):
-        dist = distance_m * index / (samples - 1)
-        pose_x, pose_y, pose_h = _pose_along(x, y, heading_deg, speed_mps, turn_rate_dps, dist, use_turn)
-        _raster(cells, pose_x, pose_y, pose_h, length_m, width_m, grid_m)
-    return cells
+    """Footprint swept along heading and turn rate, ahead of the front bumper."""
+    return set(
+        envelope_points(
+            x, y, heading_deg, speed_mps, turn_rate_dps, distance_m, length_m, width_m, grid_m
+        )
+    )
 
 
 def cell_centre(ix: int, iy: int, grid_m: float = 0.1) -> tuple[float, float]:
@@ -92,27 +118,30 @@ def _pose_along(
     return pose_x, pose_y, math.degrees(h0 + omega * elapsed)
 
 
-def _raster(
-    cells: set[tuple[int, int]],
+def _body_x(wx: float, wy: float, x: float, y: float, heading_deg: float) -> float:
+    rad = math.radians(heading_deg)
+    dx = wx - x
+    dy = wy - y
+    return dx * math.cos(rad) + dy * math.sin(rad)
+
+
+def _body_samples(
     x: float,
     y: float,
     heading_deg: float,
     length_m: float,
     width_m: float,
     grid_m: float,
-) -> None:
-    corners = rect_corners(x, y, heading_deg, length_m, width_m)
-    # Body-frame samples cover the rectangle, not only its corners.
+) -> list[tuple[float, float]]:
     cos_h = math.cos(math.radians(heading_deg))
     sin_h = math.sin(math.radians(heading_deg))
     nx = max(2, int(length_m / grid_m) + 2)
     ny = max(2, int(width_m / grid_m) + 2)
+    samples = []
     for ix in range(nx):
         for iy in range(ny):
             bx = -length_m / 2.0 + length_m * ix / (nx - 1)
             by = -width_m / 2.0 + width_m * iy / (ny - 1)
-            wx = x + cos_h * bx - sin_h * by
-            wy = y + sin_h * bx + cos_h * by
-            cells.add(cell_index(wx, wy, grid_m))
-    for corner in corners:
-        cells.add(cell_index(corner[0], corner[1], grid_m))
+            samples.append((x + cos_h * bx - sin_h * by, y + sin_h * bx + cos_h * by))
+    samples.extend(rect_corners(x, y, heading_deg, length_m, width_m))
+    return samples

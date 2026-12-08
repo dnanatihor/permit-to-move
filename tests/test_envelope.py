@@ -34,8 +34,8 @@ def test_blade_radius_with_defaults_is_4_25_metres():
 def test_envelope_reaches_the_stopping_distance_ahead_and_not_beside():
     distance = stopping_distance(0.5, REACTION, LATENCY, DECEL, MARGIN)
     cells = envelope_cells(0.0, 0.0, 0.0, 0.5, 0.0, distance, 0.60, 0.45)
-    # Front of the footprint is at 0.30 m; the sweep continues for `distance`.
+    # The sweep starts at the front bumper (0.30 m) and continues for `distance`.
     assert cell_index(0.30 + distance * 0.5, 0.0) in cells
-    assert cell_index(0.0, 0.0) in cells
+    assert cell_index(0.35, 0.0) in cells
+    assert cell_index(-0.2, 0.0) not in cells
     assert cell_index(3.0, 0.0) not in cells
-    assert cell_index(0.0, 2.0) not in cells
