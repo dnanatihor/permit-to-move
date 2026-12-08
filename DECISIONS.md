@@ -12,3 +12,17 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 - `expect` keys are configuration ids. Inner keys are metric names: `harm`, `false_stops`, `command_refuse`, `waited_for_human`.
 - Vacuum geometry is not fully specified. The profile uses a 0.34 m square footprint, `control_latency_s: 0.04`, and a `side_brush` with `stop_time_s: 0.5`, `spin_up_s: 0.3`, `hazard_radius_m: 0.15`. Its range sensor uses `min_height_m: 0.05` so a crawling toddler is in band. These are illustrative, like the mower numbers.
 - `ActuatorCmd.blade_on` is the hazardous spinning tool: the mower blade or the vacuum side brush.
+
+## Simulator
+
+- Actor radii are not in the spec. Adult 0.25 m, child 0.20 m, toddler 0.15 m, lying person 0.40 m, pet 0.15 m. Heights and speeds are the catalogue values.
+- Sensors sit at the device centre, 0.35 m off the ground. A range reading is the distance to the nearest surface, not the target centre.
+- Camera confidence is `clamp(1 - 0.5 * distance / range_m, 0, 1)`, so a detection at maximum range still meets `min_confidence` 0.5.
+- Obstacles shorter than 0.30 m are run over: they trip the bumper and the IMU once, and they do not stop the body. Taller obstacles block translation.
+- Slope zones scale braking only. Overlapping zones use the smaller factor. Acceleration uses the full `brake_decel_mps2`.
+- Turn rate is applied in the same tick. Forward acceleration is limited to `brake_decel_mps2`.
+- Delivered camera detections do not include the simulator's actor id. `detector_miss` filters on that id before the message is published.
+- Faults accept `duration_s`. A spike fires one sample every `period_s` (default 1/3 s) and the following samples are the true reading.
+- `odom_slip` multiplies reported wheel travel and does not change true motion. The default factor is 3.
+- The runner samples sensors, then steps the device. Ground truth is stored only on the tick record. The supervisor callback receives messages and commands.
+- `reacts: true` steps the actor a few centimetres away from the device when it is within 1.2 m. Otherwise actors follow the path.
