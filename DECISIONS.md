@@ -40,3 +40,6 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 - The proof may use the configured static obstacle map. It never receives actor positions. The primary query height is 0.5 m. A query at 0.10 m is below the sonar band, so only the camera can clear it.
 - A range sensor clears cells strictly nearer than its reading. A camera detection occupies cells within 0.25 m of the reported point and cells further along that bearing.
 - The gate does not latch a stop before the first permit. A forward permit does not authorise reverse. A permit is expired when `t >= expires_t`.
+- A start that is only waiting on the zone watch stays pending. It is not a `command_refused`. A hard refusal is plain text, alerts on `local_beep_and_light`, and does not open the handoff ladder.
+- `permit_no_derate` withholds the permit whenever the fastest provable speed is below the device maximum.
+- The supervisor integrates its pose from odometry, and from the IMU when odometry is not HEALTHY. IMU tilt of 20 degrees or more is a lift cut even if the lift switch says otherwise.
