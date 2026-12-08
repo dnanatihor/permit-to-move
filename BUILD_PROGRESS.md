@@ -9,5 +9,5 @@ SPEC.md is the source of truth. Each step is committed only after `make test` pa
 - [x] 5. Handoff, pre-action checks, supervisor loop and audit (6.8 to 6.11): `tests/test_handoff.py`, `tests/test_preaction.py`
 - [x] 6. Controllers and baselines (section 8): nominal, reactive, watchdog, permit, permit_no_derate
 - [x] 7. Scenarios and StopBench (sections 9 and 10): 24 hazard and 10 safe scenarios, oracle, metrics, runner, golden logs, `tests/test_stopbench.py`, `tests/test_oracle_isolation.py`
-- [ ] 8. Replay, rendering and agent interface (7.2, 7.3, 9.3): `tests/test_replay.py`, `tests/test_mcp_server.py`
+- [x] 8. Replay, rendering and agent interface (7.2, 7.3, 9.3): `tests/test_replay.py`, `tests/test_mcp_server.py`
 - [ ] 9. Hardening, README, demo and Home Assistant bridge (7.4)
