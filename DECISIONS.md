@@ -26,3 +26,13 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 - `odom_slip` multiplies reported wheel travel and does not change true motion. The default factor is 3.
 - The runner samples sensors, then steps the device. Ground truth is stored only on the tick record. The supervisor callback receives messages and commands.
 - `reacts: true` steps the actor a few centimetres away from the device when it is within 1.2 m. Otherwise actors follow the path.
+
+## Health and envelope
+
+- Freshness uses supervisor time minus `t_sent`. Liveness uses time since `t_recv`, and the limit is three expected periods. Odometry and IMU have no `max_age_s`, so they skip freshness.
+- A timestamp ahead of the supervisor is SUSPECT. A timestamp more than 50 ms behind is SUSPECT, and one older than `max_age_s` is FAILED.
+- An IMU acceleration of at least 10 m/s² is a collision spike. Braking is about 1 m/s².
+- A range reading at or above 85% of `range_m` counts as clear for the disagreement check.
+- A range sample is a spike when it jumps faster than the device top speed plus 2 m/s, then the next sample returns. The spike sample is not adopted. Three spikes in one second make the sensor SUSPECT.
+- Motion agreement is judged over `stuck_window_s`. Odometry is SUSPECT when its travel exceeds the IMU by more than 5 cm and by a factor of 1.5. Stuck-reading checks then use the IMU alone.
+- The blade radius uses the catalogue child speed, 2.0 m/s. Below 0.05 m/s the stopping margin is extruded straight along the heading.
