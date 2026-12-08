@@ -1,0 +1,5 @@
+{
+  "elapsed_s": 45.707,
+  "runs": 136,
+  "source": "python -m stopbench.run --out results"
+}

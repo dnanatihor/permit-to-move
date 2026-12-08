@@ -42,6 +42,11 @@ def main(argv: list[str] | None = None) -> int:
     showcase = sub.add_parser("render-showcase", help="Render the showcase GIFs")
     showcase.add_argument("--out", default="results/gifs")
 
+    bridge = sub.add_parser("bridge", help="Supervise a real device")
+    bridge.add_argument("target", choices=["ha"])
+    bridge.add_argument("--entity", required=True)
+    bridge.add_argument("--camera", default="camera.living_room")
+
     args = parser.parse_args(argv)
     if args.command == "run":
         return _run(args)
@@ -60,13 +65,35 @@ def main(argv: list[str] | None = None) -> int:
 
         return serve(args.scenario)
     if args.command == "demo":
-        print("demo is wired in the last build step")
-        return 0
+        from ptm.demo import main as demo_main
+
+        return demo_main()
     if args.command == "render-showcase":
-        print("showcase rendering is part of make demo")
-        return 0
+        from ptm.demo import render_showcase
+
+        return render_showcase(args.out)
+    if args.command == "bridge":
+        return _bridge(args)
     parser.print_help()
     return 2
+
+
+def _bridge(args) -> int:
+    import time
+
+    from ptm.bridges.homeassistant import HomeAssistantBridge
+
+    bridge = HomeAssistantBridge.from_env(args.entity, args.camera)
+    result = bridge.consider_start(time.time())
+    print(result.reason or "Start would be allowed.")
+    if result.ok:
+        return 0
+    stopped = bridge.on_permit_lapse()
+    if stopped.latency_s is not None:
+        print(f"{stopped.reason} latency {stopped.latency_s * 1000:.0f} ms")
+    else:
+        print(stopped.reason)
+    return 1
 
 
 def _run(args) -> int:

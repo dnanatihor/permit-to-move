@@ -33,6 +33,9 @@ class Prover:
         self.policy = policy
         self.world = world
         self.grid = 0.1
+        self._source_cache: dict = {}
+        self._score_key = None
+        self._score_rows: list[tuple[float, int]] = []
 
     def prove(
         self,
@@ -43,6 +46,8 @@ class Prover:
         brake_factor: float = 1.0,
     ) -> Proof:
         current = max(0.0, speed_mps)
+        self._source_cache = {}
+        self._score_key = None
         full, uncovered, used = self._covers(pose, current, turn_rate_dps, health, brake_factor, PRIMARY_HEIGHT_M)
         max_safe = self._max_safe_speed(pose, turn_rate_dps, health, brake_factor)
         return Proof(
@@ -87,28 +92,67 @@ class Prover:
                 return False
         return True
 
+    def coloured_cells(
+        self,
+        pose: Pose,
+        speed_mps: float,
+        turn_rate_dps: float,
+        health: HealthMonitor,
+        brake_factor: float = 1.0,
+    ) -> list[tuple[float, float, bool]]:
+        """World points in the stopping envelope, true when a healthy source clears them."""
+        painted = []
+        points = self._points(pose, speed_mps, turn_rate_dps, brake_factor)
+        for _cell, (cx, cy, _dist) in points.items():
+            sources = self._sources_at(pose, cx, cy, PRIMARY_HEIGHT_M, health)
+            painted.append((cx, cy, bool(sources)))
+        return painted
+
     def _max_safe_speed(self, pose: Pose, turn_rate: float, health: HealthMonitor, brake_factor: float) -> float:
         need = self.policy.coverage.sources_for_full_speed
         cap = self.device.max_speed_mps
-        best_full = None
-        best_one = None
-        for speed in self._candidates(cap):
-            counts = self._counts(pose, speed, turn_rate, health, brake_factor)
-            if counts and all(count >= need for count in counts):
-                best_full = speed
-            if counts and all(count >= 1 for count in counts):
-                best_one = speed
-        if best_full is not None:
-            return best_full
-        if best_one is not None:
-            return min(best_one, self.policy.coverage.one_source_max_speed_mps)
+        # Full speed, or the single-source cap, or nothing. Intermediate speeds are not
+        # issued: a finer search would only pick something between the cap and full speed,
+        # and withholding that band is fail-closed.
+        if self._covered(pose, cap, turn_rate, health, brake_factor, need):
+            return cap
+        derate = self.policy.coverage.one_source_max_speed_mps
+        if self._covered(pose, derate, turn_rate, health, brake_factor, 1):
+            return derate
+        # A slower creep still counts as motion. 0.05 m/s is the false-stop threshold.
+        if derate > 0.1 and self._covered(pose, 0.1, turn_rate, health, brake_factor, 1):
+            return 0.1
         return 0.0
+
+    def _scored(self, pose, turn_rate, health, brake_factor, height):
+        key = (
+            round(pose.x, 3),
+            round(pose.y, 3),
+            round(pose.heading_deg, 2),
+            round(turn_rate, 2),
+            round(brake_factor, 3),
+            round(height, 2),
+        )
+        if key == self._score_key:
+            return self._score_rows
+        rows = []
+        for _cell, (cx, cy, dist) in self._points(
+            pose, self.device.max_speed_mps, turn_rate, brake_factor
+        ).items():
+            rows.append((dist, len(self._sources_at(pose, cx, cy, height, health))))
+        self._score_key = key
+        self._score_rows = rows
+        return rows
+
+    def _covered(self, pose, speed, turn_rate, health, brake_factor, need) -> bool:
+        counts = self._counts(pose, speed, turn_rate, health, brake_factor)
+        return bool(counts) and all(count >= need for count in counts)
 
     def _covers(self, pose, speed, turn_rate, health, brake_factor, height):
         used: set[str] = set()
         uncovered = 0
         counts: list[int] = []
-        for _cell, (cx, cy) in self._points(pose, speed, turn_rate, brake_factor).items():
+        for _cell, (cx, cy, _dist) in self._points(pose, speed, turn_rate, brake_factor).items():
             sources = self._sources_at(pose, cx, cy, height, health)
             used.update(sources)
             counts.append(len(sources))
@@ -119,10 +163,15 @@ class Prover:
         return full, uncovered, used
 
     def _counts(self, pose, speed, turn_rate, health, brake_factor, height=PRIMARY_HEIGHT_M) -> list[int]:
-        return [
-            len(self._sources_at(pose, cx, cy, height, health))
-            for _cell, (cx, cy) in self._points(pose, speed, turn_rate, brake_factor).items()
-        ]
+        limit = stopping_distance(
+            speed,
+            self.policy.envelope.reaction_s,
+            self.device.control_latency_s,
+            self.device.brake_decel_mps2,
+            self.policy.envelope.margin_m,
+            brake_factor,
+        )
+        return [count for dist, count in self._scored(pose, turn_rate, health, brake_factor, height) if dist <= limit + 1e-6]
 
     def _points(self, pose: Pose, speed: float, turn_rate: float, brake_factor: float):
         distance = stopping_distance(
@@ -152,6 +201,10 @@ class Prover:
         return sorted(speeds)
 
     def _sources_at(self, pose: Pose, x: float, y: float, height: float, health: HealthMonitor) -> list[str]:
+        key = (round(x, 2), round(y, 2), round(height, 2))
+        cached = self._source_cache.get(key)
+        if cached is not None:
+            return cached
         found = []
         for sensor in self.sensors.sensors:
             if not health.usable(sensor.id):
@@ -162,6 +215,7 @@ class Prover:
                 sensor, health.value(sensor.id), pose, x, y, height
             ):
                 found.append(sensor.id)
+        self._source_cache[key] = found
         return found
 
     def _range_clears(self, sensor: SensorSpec, reading, pose: Pose, x: float, y: float, height: float) -> bool:

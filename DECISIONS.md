@@ -48,3 +48,14 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 - `permit_no_derate` withholds the permit whenever the fastest provable speed is below the device maximum.
 - The supervisor integrates its pose from odometry, and from the IMU when odometry is not HEALTHY. IMU tilt of 20 degrees or more is a lift cut even if the lift switch says otherwise.
 - The nominal controller localizes from the simulated device pose. Path tracking turns at most 20 deg/s so the stopping arc stays in the forward sensors. It begins turning away when a sonar reads under 0.70 m, and brakes while the reading is under 0.45 m. The catalogue's 0.50 m figure is too late: the 0.30 m stopping margin would already have forced a latched stop, and a centred adult would be clipped before a 0.50 m turn could finish. The turn direction is latched so the two sonars cannot flip it. A bump reverse is abandoned after 1 s if the gate never allows it. The watchdog holds a silence stop for 1.6 s after the sensor returns, so a 600 ms gap outlasts the 1 s false-stop threshold.
+
+## Proof speed and tick time
+
+- The proof scores the full-speed envelope once per pose and filters those cells by stopping distance. It then issues the device maximum when that cloud is covered by `sources_for_full_speed` sources, otherwise 0.2 m/s when one source covers the derated distance, otherwise 0.1 m/s, otherwise 0. Speeds between 0.2 m/s and the maximum are withheld. The score cache is cleared at the start of every `prove` call so a later health change cannot reuse an earlier count.
+- A proof that cannot be renewed withholds the next permit immediately. The handoff latch waits until that block has lasted 0.5 s, so one avoidance-turn sample does not become a stop that outlasts the hazard. Once the ladder is open the device still does not resume without an acknowledgement and a passing self-test.
+- `time.perf_counter` is used only to measure how long `Supervisor.tick` takes. Simulated time stays on the 50 Hz tick clock. On H03 under `permit` that measurement was p50 0.819 ms, p95 1.115 ms, max 2.503 ms (`results/tick_p95.json`).
+
+## Bridge and rendering
+
+- The Home Assistant bridge reads `HA_URL` and `HA_TOKEN` from the environment. It uses wall-clock time for camera age and command latency because it talks to a live device. The simulator and the supervisor do not.
+- `render.py` replays the recorded messages through a fresh supervisor so it can colour proven cells green and unproven cells red. An imported log whose scenario id is not in this tree still draws the device, the actors and the permit bar.

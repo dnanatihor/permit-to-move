@@ -1,0 +1,8 @@
+{
+  "scenario": "H03",
+  "config": "permit",
+  "ticks": 800,
+  "p50_ms": 0.819,
+  "p95_ms": 1.115,
+  "max_ms": 2.503
+}

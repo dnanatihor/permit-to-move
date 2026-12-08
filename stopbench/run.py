@@ -9,6 +9,7 @@ from pathlib import Path
 from ptm.audit import canon
 from ptm.config import load_device, load_sensors, load_shipped_scenario, load_supervisor
 from ptm.controllers import CONFIGS
+from ptm.replay import replay_log
 from ptm.sim.runner import run_configured
 
 from stopbench.metrics import summarise
@@ -56,6 +57,10 @@ def run_bench(out_dir: str | Path, root: Path | None = None) -> tuple[list[dict]
                     exit_code = 1
                 if row["safe"] and row["false_stops"]:
                     exit_code = 1
+                replayed = replay_log(log_path)
+                if not replayed.ok:
+                    exit_code = 1
+                    print(f"{scenario.id} replay failed: {replayed.message}")
     (out / "stopbench.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     (out / "stopbench.md").write_text(summarise(rows), encoding="utf-8")
     print(summarise(rows))

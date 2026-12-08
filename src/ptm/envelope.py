@@ -47,14 +47,14 @@ def envelope_points(
     length_m: float,
     width_m: float,
     grid_m: float = 0.1,
-) -> dict[tuple[int, int], tuple[float, float]]:
+) -> dict[tuple[int, int], tuple[float, float, float]]:
     """Grid cells of the footprint swept forward of the front bumper.
 
     Each cell keeps a sample point that lies inside the swept body, so a later
     sector test is not thrown off by a cell centre that fell outside the shape.
     Below 0.05 m/s the margin is applied straight ahead.
     """
-    points: dict[tuple[int, int], tuple[float, float]] = {}
+    points: dict[tuple[int, int], tuple[float, float, float]] = {}
     samples = max(2, int(math.ceil(max(distance_m, grid_m) / (grid_m * 0.5))) + 1)
     use_turn = abs(turn_rate_dps) >= 1.0 and speed_mps > 0.05
     bumper = length_m / 2.0 - 0.02
@@ -65,7 +65,9 @@ def envelope_points(
             if _body_x(wx, wy, x, y, heading_deg) < bumper:
                 continue
             cell = cell_index(wx, wy, grid_m)
-            points.setdefault(cell, (wx, wy))
+            previous = points.get(cell)
+            if previous is None or dist < previous[2]:
+                points[cell] = (wx, wy, dist)
     return points
 
 

@@ -32,9 +32,8 @@ def load_jsonl(path: str | Path) -> list[dict]:
     return rows
 
 
-def replay_log(path: str | Path, policy_path: str | Path | None = None) -> ReplayResult:
-    records = load_jsonl(path)
-    header = records[0]
+def prepare(header: dict, policy_path: str | Path | None = None):
+    """Fresh supervisor for a log header. Replay always allows derating."""
     scenario = _scenario_for(header["scenario_id"])
     device = load_device(ROOT / "config" / "devices" / f"{scenario.device}.yaml")
     sensors = load_sensors(ROOT / "config" / "sensors" / f"{scenario.device}.yaml")
@@ -43,18 +42,28 @@ def replay_log(path: str | Path, policy_path: str | Path | None = None) -> Repla
     from ptm.sim.world import World
 
     supervisor = Supervisor(device, sensors, policy, World(scenario.world), world_pose, derate=True)
+    return scenario, device, supervisor
+
+
+def step_row(supervisor: Supervisor, scenario, row: dict) -> dict:
+    t = float(row["t"])
+    if _has_ack(row) and supervisor.handoff.phase == "STOPPED":
+        supervisor.handoff.acknowledge(t, supervisor.health)
+    if scenario.supervisor_crash_t is not None and t + 1e-9 >= scenario.supervisor_crash_t:
+        return supervisor._decision(supervisor.permits.active(t))
+    return supervisor.tick(t, _messages(row), _commands(row))
+
+
+def replay_log(path: str | Path, policy_path: str | Path | None = None) -> ReplayResult:
+    records = load_jsonl(path)
+    scenario, _device, supervisor = prepare(records[0], policy_path)
     counterfactual = policy_path is not None
     lapse_t: float | None = None
     for row in records:
         if row.get("type") != "tick":
             continue
+        decision = step_row(supervisor, scenario, row)
         t = float(row["t"])
-        if _has_ack(row) and supervisor.handoff.phase == "STOPPED":
-            supervisor.handoff.acknowledge(t, supervisor.health)
-        if scenario.supervisor_crash_t is not None and t + 1e-9 >= scenario.supervisor_crash_t:
-            decision = supervisor._decision(supervisor.permits.active(t))
-        else:
-            decision = supervisor.tick(t, _messages(row), _commands(row))
         if counterfactual:
             if lapse_t is None and _lapsed(decision, row):
                 lapse_t = t

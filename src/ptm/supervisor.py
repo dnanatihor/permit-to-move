@@ -62,6 +62,7 @@ class Supervisor:
         self._issued_once = False
         self._last_max = device.max_speed_mps
         self.hold_until_resume = False
+        self._blocked_since = None
 
     def __call__(self, t: float, messages: list[SensorMsg], commands: list[Command]) -> dict:
         return self.tick(t, messages, commands)
@@ -145,12 +146,17 @@ class Supervisor:
             self._withhold(t, proof, "handoff", events)
             return None
         max_speed = proof.max_safe_speed
-        if not self.derate and max_speed < self.device.max_speed_mps - 1e-6:
-            self._withhold(t, proof, "full_proof", events)
+        blocked = (not self.derate and max_speed < self.device.max_speed_mps - 1e-6) or max_speed <= 1e-6
+        if blocked:
+            if self._blocked_since is None:
+                self._blocked_since = t
+            # A single swept-turn glitch must not latch a handoff. A person or a
+            # shed that stays unprovable does.
+            if t - self._blocked_since >= 0.5:
+                reason = "full_proof" if not self.derate else "envelope"
+                self._withhold(t, proof, reason, events)
             return None
-        if max_speed <= 1e-6:
-            self._withhold(t, proof, "envelope", events)
-            return None
+        self._blocked_since = None
         if max_speed < self.device.max_speed_mps - 1e-6 and abs(max_speed - self._last_max) > 1e-6:
             events.append(Event(t, "derate", {"max_speed": max_speed}))
         self._last_max = max_speed
