@@ -26,6 +26,8 @@ def _readme(table: str, timing: dict, bench: dict) -> str:
 
 No fresh evidence, no motion.
 
+![Three-minute demo](results/demo.gif)
+
 A consumer robot may spin a blade or drive only while it holds a permit that expires in 200 ms. The permit is renewed only by fresh, healthy sensor evidence that the stopping envelope is clear. A stuck, frozen or silent sensor cannot renew it. After a stop for lack of evidence the machine waits for a person and does not resume on its own.
 
 This is a simulator and a supervisor, not a certified safety function. Every threshold in `config/` is illustrative.
