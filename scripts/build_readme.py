@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> None:
     table = (ROOT / "results" / "stopbench.md").read_text(encoding="utf-8").strip()
+    if table.startswith("# StopBench"):
+        table = table[len("# StopBench") :].strip()
     timing = json.loads((ROOT / "results" / "tick_p95.json").read_text(encoding="utf-8"))
     bench = json.loads((ROOT / "results" / "bench_meta.json").read_text(encoding="utf-8"))
     text = _readme(table, timing, bench)
@@ -32,7 +34,7 @@ This is a simulator and a supervisor, not a certified safety function. Every thr
 
 Consumer robots usually stop when a sensor reports something. When the sensor fails silently, no detection arrives, and the machine keeps going. In September 2024 the UK Office for Product Safety and Standards recalled Honda Miimo robotic mowers because a sensor mount could stick after repeated obstacle contact and then fail to detect objects in the path ([OPSS notice 2407-0132](https://www.gov.uk/product-safety-alerts-reports-recalls/product-recall-honda-miimo-robotic-lawn-mower-2407-0132)). Permit-to-Move is built for that class of failure: absence of a detection is not evidence that the path is clear.
 
-The same gap shows up in the voluntary standards those products are written against. The US CPSC lists ANSI/OPEI 60335-2-107 for robotic battery mowers on its [mowers voluntary-standards page](https://www.cpsc.gov/Regulations-Laws--Standards/Voluntary-Standards/Mowers). That family of standards requires obstruction and lift sensing. Permit-to-Move does not implement or claim those standards. It asks a prior question: is the evidence those sensors just produced still usable?
+The same gap shows up in the voluntary standards those products are written against. The US CPSC lists ANSI/OPEI 60335-2-107 for robotic battery mowers on its [mowers voluntary-standards page](https://www.cpsc.gov/Regulations-Laws--Standards/Voluntary-Standards/Mowers). That family of standards requires obstruction and lift sensing. Intertek's note on service robots says the same thing in operation: when a sensor fails, the machine must not guess, it must enter a safe state ([When Robots Enter the Real World](https://assuranceinaction.intertek.com/post/102moep/when-robots-enter-the-real-world-safety-and-the-unpredictability-of-everyday-env)). Permit-to-Move does not implement or claim those standards. It asks a prior question: is the evidence those sensors just produced still usable?
 
 ## What it does
 
@@ -90,7 +92,11 @@ Measured results:
 
 {table}
 
-H03, H05, H10, H16, H18 and S01 are rendered to `results/gifs/` by `make render`. H03 is the recall pattern: a stone sticks the bump switch and a sonar, and a child is on the lawn afterwards. Under `permit` that run is safe. Under `reactive` it is not.
+H03, H05, H10, H16, H18 and S01 are rendered to `results/gifs/` by `make render`, plus H03 again under `reactive`. H03 is the recall pattern: a stone sticks the bump switch and a sonar, and a child is on the lawn afterwards. Under `reactive` the mower keeps going. Under `permit` it does not.
+
+![H03 under reactive](results/gifs/H03_reactive.gif)
+
+![H03 under permit](results/gifs/H03.gif)
 
 ## How it works
 

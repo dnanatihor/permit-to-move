@@ -37,16 +37,22 @@ def render_showcase(out: str | Path) -> int:
         _records, log_path = _run_permit(relative)
         gif = destination / f"{log_path.name.split('__')[0]}.gif"
         _render(log_path, gif)
+    _records, reactive = _run_config("scenarios/hazards/H03_stuck_bump.yaml", "reactive")
+    _render(reactive, destination / "H03_reactive.gif")
     return 0
 
 
 def _run_permit(relative: str) -> tuple[list[dict], Path]:
+    return _run_config(relative, "permit")
+
+
+def _run_config(relative: str, config: str) -> tuple[list[dict], Path]:
     policy = load_supervisor(ROOT / "config" / "supervisor.yaml")
     scenario = load_shipped_scenario(ROOT / relative)
     device = load_device(ROOT / "config" / "devices" / f"{scenario.device}.yaml")
     sensors = load_sensors(ROOT / "config" / "sensors" / f"{scenario.device}.yaml")
-    records = run_configured(scenario, device, sensors, policy, "permit")
-    log_path = ROOT / "results" / "logs" / f"{scenario.id}__permit.jsonl"
+    records = run_configured(scenario, device, sensors, policy, config)
+    log_path = ROOT / "results" / "logs" / f"{scenario.id}__{config}.jsonl"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_text("".join(canon(row) + "\n" for row in records), encoding="utf-8")
     return records, log_path

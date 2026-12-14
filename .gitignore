@@ -8,4 +8,11 @@ dist/
 build/
 .DS_Store
 results/logs/
-results/gifs/
+results/gifs/*
+!results/gifs/H03.gif
+!results/gifs/H03_reactive.gif
+!results/gifs/H05.gif
+!results/gifs/H10.gif
+!results/gifs/H16.gif
+!results/gifs/H18.gif
+!results/gifs/S01.gif
