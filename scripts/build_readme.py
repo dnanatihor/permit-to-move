@@ -71,7 +71,7 @@ make bench
 make demo
 ```
 
-`make bench` runs 34 scenarios under the four configurations and writes `results/stopbench.md`, `results/stopbench.json` and `results/logs/`. `make demo` runs H03, H05, H16, H18 and S01 under `permit`, prints each timeline, and writes GIFs to `results/gifs/`. `make render` writes the six showcase GIFs (those five plus H10).
+`make bench` runs 34 scenarios under the four configurations and writes `results/stopbench.md`, `results/stopbench.json` and `results/logs/`. `make demo` runs H03, H05, H16, H18 and S01 under `permit`, prints each timeline, and writes GIFs to `results/gifs/`. `make render` writes the six showcase GIFs (those five plus H10) and H03 under `reactive`. The three-minute demo, built from those GIFs and a recorded `ptm mcp` session, is `results/demo.mp4`. Rebuild it with `python3 scripts/build_demo_video.py`.
 
 Python 3.11 or newer. The runtime dependency is PyYAML. Matplotlib and Pillow are the `render` extra. HTTPX is the `bridge` extra. Tests and lint need the `dev` extra (`make install`).
 
