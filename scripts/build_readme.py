@@ -24,6 +24,11 @@ def _readme(table: str, timing: dict, bench: dict) -> str:
     elapsed = bench["elapsed_s"]
     return f"""# Permit-to-Move
 
+[![CI](https://github.com/dnanatihor/permit-to-move/actions/workflows/ci.yml/badge.svg)](https://github.com/dnanatihor/permit-to-move/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![MIT license](https://img.shields.io/badge/license-MIT-1f4b3a)](LICENSE)
+[![fail closed](https://img.shields.io/badge/safety-fail%20closed-b71c1c)](https://github.com/dnanatihor/permit-to-move#limitations)
+
 No fresh evidence, no motion.
 
 ![Three-minute demo](results/demo.gif)
