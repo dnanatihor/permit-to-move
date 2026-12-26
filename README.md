@@ -1,9 +1,9 @@
 # Permit-to-Move
 
-[![CI](https://github.com/dnanatihor/permit-to-move/actions/workflows/ci.yml/badge.svg)](https://github.com/dnanatihor/permit-to-move/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![MIT license](https://img.shields.io/badge/license-MIT-1f4b3a)](LICENSE)
 [![fail closed](https://img.shields.io/badge/safety-fail%20closed-b71c1c)](https://github.com/dnanatihor/permit-to-move#limitations)
+[![M8ven Score](https://m8ven.ai/badge/mcp/dnanatihor-permit-to-move-jay764?v=06527f9c349d2aed723624adf1ee6865)](https://m8ven.ai/mcp/dnanatihor-permit-to-move-jay764?s=readme)
 
 No fresh evidence, no motion.
 
