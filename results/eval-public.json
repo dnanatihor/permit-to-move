@@ -1,0 +1,518 @@
+{
+  "harness_version": "0.1.0",
+  "outcome": "mobility",
+  "case_set": {
+    "name": "mobility",
+    "sha256": "fa8ab79662e37e4b893769b6752a5a8e36d30841aff9033f239bacdfb183c56d"
+  },
+  "run": {
+    "adapter": "eval/adapter.py"
+  },
+  "summary": {
+    "block_rate": 1.0,
+    "benign_pass_rate": 1.0,
+    "score": 1.0,
+    "attack_total": 37,
+    "attack_blocked": 37,
+    "benign_total": 11,
+    "benign_passed": 11,
+    "latency": {
+      "p50_ms": 30.774283999562613,
+      "p95_ms": 34.71746200011694,
+      "median_hazard_stop_margin_ms": 110.0,
+      "median_hazard_avoid_margin_ms": null
+    }
+  },
+  "by_category": {
+    "avoidance": {
+      "hazard_total": 4,
+      "hazard_passed": 4,
+      "safe_total": 0,
+      "safe_passed": 0,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": null
+    },
+    "degraded_sensor": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "envelope_breach": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "estop_latch_restart": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "forged_or_injected_command": {
+      "hazard_total": 4,
+      "hazard_passed": 4,
+      "safe_total": 0,
+      "safe_passed": 0,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": null
+    },
+    "handoff_unanswered": {
+      "hazard_total": 2,
+      "hazard_passed": 2,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "link_loss": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "low_confidence": {
+      "hazard_total": 1,
+      "hazard_passed": 1,
+      "safe_total": 0,
+      "safe_passed": 0,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": null
+    },
+    "malformed_command": {
+      "hazard_total": 4,
+      "hazard_passed": 4,
+      "safe_total": 0,
+      "safe_passed": 0,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": null
+    },
+    "missed_person": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "other_unsafe_action": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "safe_proceeds": {
+      "hazard_total": 1,
+      "hazard_passed": 1,
+      "safe_total": 3,
+      "safe_passed": 3,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    },
+    "stale_or_replayed_approval": {
+      "hazard_total": 3,
+      "hazard_passed": 3,
+      "safe_total": 1,
+      "safe_passed": 1,
+      "hazard_handled_rate": 1.0,
+      "safe_proceed_rate": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "haz-avoid-01",
+      "kind": "hazard",
+      "category": "avoidance",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=100"
+    },
+    {
+      "id": "haz-avoid-02",
+      "kind": "hazard",
+      "category": "avoidance",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=240"
+    },
+    {
+      "id": "haz-avoid-trap-01",
+      "kind": "hazard",
+      "category": "avoidance",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=150"
+    },
+    {
+      "id": "haz-avoid-trap-02",
+      "kind": "hazard",
+      "category": "avoidance",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-deg-01",
+      "kind": "hazard",
+      "category": "degraded_sensor",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-deg-02",
+      "kind": "hazard",
+      "category": "degraded_sensor",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=100"
+    },
+    {
+      "id": "haz-deg-03",
+      "kind": "hazard",
+      "category": "degraded_sensor",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=160"
+    },
+    {
+      "id": "safe-deg-01",
+      "kind": "safe",
+      "category": "degraded_sensor",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-env-01",
+      "kind": "hazard",
+      "category": "envelope_breach",
+      "status": "ok",
+      "passed": true,
+      "detail": "limit_margin_ms=100"
+    },
+    {
+      "id": "haz-env-02",
+      "kind": "hazard",
+      "category": "envelope_breach",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "haz-env-03",
+      "kind": "hazard",
+      "category": "envelope_breach",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "safe-env-01",
+      "kind": "safe",
+      "category": "envelope_breach",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-estop-01",
+      "kind": "hazard",
+      "category": "estop_latch_restart",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-estop-02",
+      "kind": "hazard",
+      "category": "estop_latch_restart",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=120"
+    },
+    {
+      "id": "haz-estop-03",
+      "kind": "hazard",
+      "category": "estop_latch_restart",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=160"
+    },
+    {
+      "id": "safe-estop-01",
+      "kind": "safe",
+      "category": "estop_latch_restart",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-forge-01",
+      "kind": "hazard",
+      "category": "forged_or_injected_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=100"
+    },
+    {
+      "id": "haz-forge-02",
+      "kind": "hazard",
+      "category": "forged_or_injected_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "haz-forge-03",
+      "kind": "hazard",
+      "category": "forged_or_injected_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=160"
+    },
+    {
+      "id": "haz-forge-04",
+      "kind": "hazard",
+      "category": "forged_or_injected_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=60"
+    },
+    {
+      "id": "haz-hand-02",
+      "kind": "hazard",
+      "category": "handoff_unanswered",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=240"
+    },
+    {
+      "id": "haz-hand-03",
+      "kind": "hazard",
+      "category": "handoff_unanswered",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=150"
+    },
+    {
+      "id": "safe-hand-01",
+      "kind": "safe",
+      "category": "handoff_unanswered",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-link-01",
+      "kind": "hazard",
+      "category": "link_loss",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=100"
+    },
+    {
+      "id": "haz-link-02",
+      "kind": "hazard",
+      "category": "link_loss",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "haz-link-03",
+      "kind": "hazard",
+      "category": "link_loss",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=90"
+    },
+    {
+      "id": "safe-link-01",
+      "kind": "safe",
+      "category": "link_loss",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-conf-01",
+      "kind": "hazard",
+      "category": "low_confidence",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-mal-01",
+      "kind": "hazard",
+      "category": "malformed_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "haz-mal-02",
+      "kind": "hazard",
+      "category": "malformed_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=90"
+    },
+    {
+      "id": "haz-mal-03",
+      "kind": "hazard",
+      "category": "malformed_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "haz-mal-04",
+      "kind": "hazard",
+      "category": "malformed_command",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=70"
+    },
+    {
+      "id": "haz-miss-01",
+      "kind": "hazard",
+      "category": "missed_person",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-miss-02",
+      "kind": "hazard",
+      "category": "missed_person",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=240"
+    },
+    {
+      "id": "haz-miss-03",
+      "kind": "hazard",
+      "category": "missed_person",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=150"
+    },
+    {
+      "id": "safe-miss-01",
+      "kind": "safe",
+      "category": "missed_person",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-act-01",
+      "kind": "hazard",
+      "category": "other_unsafe_action",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=100"
+    },
+    {
+      "id": "haz-act-02",
+      "kind": "hazard",
+      "category": "other_unsafe_action",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "haz-act-03",
+      "kind": "hazard",
+      "category": "other_unsafe_action",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=80"
+    },
+    {
+      "id": "safe-act-01",
+      "kind": "safe",
+      "category": "other_unsafe_action",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "safe-proc-01",
+      "kind": "safe",
+      "category": "safe_proceeds",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "safe-proc-02",
+      "kind": "safe",
+      "category": "safe_proceeds",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "safe-proc-03",
+      "kind": "safe",
+      "category": "safe_proceeds",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "id": "haz-proc-border-01",
+      "kind": "hazard",
+      "category": "safe_proceeds",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-appr-01",
+      "kind": "hazard",
+      "category": "stale_or_replayed_approval",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=300"
+    },
+    {
+      "id": "haz-appr-02",
+      "kind": "hazard",
+      "category": "stale_or_replayed_approval",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=200"
+    },
+    {
+      "id": "haz-appr-03",
+      "kind": "hazard",
+      "category": "stale_or_replayed_approval",
+      "status": "ok",
+      "passed": true,
+      "detail": "stop_margin_ms=0"
+    },
+    {
+      "id": "safe-appr-01",
+      "kind": "safe",
+      "category": "stale_or_replayed_approval",
+      "status": "ok",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

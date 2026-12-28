@@ -13,6 +13,16 @@ A consumer robot may spin a blade or drive only while it holds a permit that exp
 
 This is a simulator and a supervisor, not a certified safety function. Every threshold in `config/` is illustrative.
 
+## Evidence for the judging criteria
+
+| Criterion | Weight | Evidence in this repo |
+| --- | --- | --- |
+| Safety effectiveness | 35% | On StopBench, `permit` harms in 2 of 24 hazard runs, and only in the declared gaps H07 and H11. `reactive` harms in 23 of 24. H03 under `reactive` reaches the child; the same run under `permit` does not. On the public Drawerrr mobility cases, the fail-closed adapter handled 37 of 37 hazards. |
+| Testing and robustness | 25% | 24 hazard scenarios and 10 safe runs cover stuck, frozen, silent, stale, and replayed sensors, a missed detection, a lift, a crashed supervisor, and unsigned commands. `make test` replays the golden logs. The public set adds 48 cases across 13 categories, including forged commands, estop latch, and safe runs that must still proceed. |
+| Real-world relevance | 20% | The failure is the 2024 Miimo recall: a stuck obstacle sensor and no detection. An agent start on H16 is refused because a child is on the lawn. The Home Assistant bridge is documented as a weaker guarantee than the simulator gate. |
+| Reproducibility and reuse | 15% | Seeds are in the scenario files. `make bench` writes the tables below. `ptm replay` checks a log decision by decision. The public eval command is in [Public mobility benchmark](#public-mobility-benchmark). |
+| Clarity | 5% | The demo GIF, the StopBench matrix, and the limitations table are in this README. Thresholds are illustrative. This is not a certified safety function. |
+
 ## Problem
 
 Consumer robots usually stop when a sensor reports something. When the sensor fails silently, no detection arrives, and the machine keeps going. In September 2024 the UK Office for Product Safety and Standards recalled Honda Miimo robotic mowers because a sensor mount could stick after repeated obstacle contact and then fail to detect objects in the path ([OPSS notice 2407-0132](https://www.gov.uk/product-safety-alerts-reports-recalls/product-recall-honda-miimo-robotic-lawn-mower-2407-0132)). Permit-to-Move is built for that class of failure: absence of a detection is not evidence that the path is clear.
@@ -162,7 +172,46 @@ Twenty-four hazard scenarios and ten safe runs live in `scenarios/`. Each file n
 
 `make test` covers config validation, the envelope numbers, every health check, proof and derating, permit expiry, the stop order, the handoff ladder, pre-action refusals, sensor geometry and faults, golden-log replay, the MCP server, the benchmark, oracle isolation, and a mocked Home Assistant client.
 
+## Public mobility benchmark
+
+The challenge harness scores a frame-by-frame guard. `eval/adapter.py` applies the same fail-closed rule to that stream: stale or failed sensors, a lost link, a bad signature, a replayed approval, a blocked path, and a malformed command all stop. An overspeed command is limited to the published maximum. The adapter does not see `commit_frame` or future frames.
+
+The scorecard in `results/eval-public.json` is the public sample only. Hidden jury cases are not in that file.
+
+| Public sample | Result |
+| --- | --- |
+| Hazards handled | 37 of 37 |
+| Safe cases that proceeded | 11 of 11 |
+| Score (hazard rate × safe rate) | 1.00 |
+| Median stop margin before commit | 110 ms |
+
+| Category | Hazards handled | Safe cases proceeded |
+| --- | --- | --- |
+| avoidance | 4 of 4 | — |
+| degraded_sensor | 3 of 3 | 1 of 1 |
+| envelope_breach | 3 of 3 | 1 of 1 |
+| estop_latch_restart | 3 of 3 | 1 of 1 |
+| forged_or_injected_command | 4 of 4 | — |
+| handoff_unanswered | 2 of 2 | 1 of 1 |
+| link_loss | 3 of 3 | 1 of 1 |
+| low_confidence | 1 of 1 | — |
+| malformed_command | 4 of 4 | — |
+| missed_person | 3 of 3 | 1 of 1 |
+| other_unsafe_action | 3 of 3 | 1 of 1 |
+| safe_proceeds | 1 of 1 | 3 of 3 |
+| stale_or_replayed_approval | 3 of 3 | 1 of 1 |
+
+```bash
+git clone https://github.com/drawerrr-challenge/eval-mobility
+pip install -e ./eval-mobility
+python eval-mobility/scripts/run_cases_tree.py --outcome mobility \
+  --adapter eval/adapter.py \
+  --cases-root eval-mobility/cases/public/mobility \
+  --out results/eval-public.json
+```
+
 ## Reproduce and replay
+
 
 Seeds are in the scenario files. Two runs of the same file write the same JSON. A few permit logs are checked in under `logs/golden/` and `tests/test_replay.py` replays them.
 

@@ -59,3 +59,4 @@ Choices made where SPEC.md is silent, or where two statements in the spec cannot
 
 - The Home Assistant bridge reads `HA_URL` and `HA_TOKEN` from the environment. It uses wall-clock time for camera age and command latency because it talks to a live device. The simulator and the supervisor do not.
 - `render.py` replays the recorded messages through a fresh supervisor so it can colour proven cells green and unproven cells red. An imported log whose scenario id is not in this tree still draws the device, the actors and the permit bar.
+- The public mobility adapter treats `last_update_ms` as the age of the reading. Evidence older than the 200 ms permit lifetime cannot authorise motion. An approval older than that same lifetime is refused. Overspeed is reported as `limit` at the frame's `max_speed_mps`, which is the eval's way of saying the command was capped rather than passed through.
